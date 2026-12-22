@@ -1,6 +1,8 @@
 # Digital Vibrance
 
-Raises saturation and hue on AMD graphics cards, on the whole screen, for as long as the app is running.
+Raises saturation and hue on AMD and NVIDIA graphics cards, on the whole screen, for as long as the app is running.
+
+The monitors must be plugged into that card. On laptops where the Intel chip drives the built-in screen, it cannot be changed.
 
 ## Use it
 
@@ -27,6 +29,7 @@ The installer lands in `installer\DigitalVibranceSetup.exe`.
 - `theme.py`: the dark look and rounded controls
 - `dropdown.py`: the preset dropdown
 - `amd_color.py`: talks to the AMD driver (ADL)
+- `nvidia_color.py`: talks to the NVIDIA driver (NVAPI)
 - `tray.py`: the tray icon
 - `startup.py`: start with Windows
 - `installer.iss`, `build.ps1`: the installer

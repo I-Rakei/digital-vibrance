@@ -15,6 +15,7 @@ import theme
 import tray
 from amd_color import HUE, SATURATION, AmdColor
 from dropdown import Dropdown
+from nvidia_color import NvidiaColor
 
 SETTINGS_FILE = Path(os.environ["APPDATA"]) / "Digital Vibrance" / "settings.json"
 ICON_FILE = Path(__file__).with_name("icon.ico")
@@ -33,9 +34,9 @@ PRESETS = {
 
 
 class App:
-    def __init__(self, window, amd, tray_icon):
+    def __init__(self, window, graphics, tray_icon):
         self.window = window
-        self.amd = amd
+        self.graphics = graphics
         self.tray = tray_icon
         settings = load_settings()
         self.skipped_monitors = set(settings.get("skipped_monitors", []))
@@ -65,8 +66,8 @@ class App:
         self.preset_box = Dropdown(frame, list(PRESETS), command=self.use_preset)
         self.preset_box.grid(row=3, column=0, columnspan=2, sticky="we")
 
-        saturation_range = self.amd.read(self.amd.monitors[0], SATURATION)
-        hue_range = self.amd.read(self.amd.monitors[0], HUE)
+        saturation_range = self.graphics.read(self.graphics.monitors[0], SATURATION)
+        hue_range = self.graphics.read(self.graphics.monitors[0], HUE)
         self.saturation, self.saturation_number = self.add_slider(frame, 4, "Saturation", saturation_range, saturation)
         self.hue, self.hue_number = self.add_slider(frame, 6, "Hue", hue_range, hue)
         # Added after both sliders exist, because moving one reads the other
@@ -103,9 +104,9 @@ class App:
         """One tick box per monitor, to choose which ones get the colours."""
         for box in self.monitor_frame.winfo_children():
             box.destroy()
-        self.monitor_title.configure(text=f"Monitors found: {len(self.amd.monitors)}")
+        self.monitor_title.configure(text=f"Monitors found: {len(self.graphics.monitors)}")
 
-        for position, monitor in enumerate(self.amd.monitors, start=1):
+        for position, monitor in enumerate(self.graphics.monitors, start=1):
             label = f"{position}. {monitor.name}"
             ticked = tk.BooleanVar(value=label not in self.skipped_monitors)
             box = ttk.Checkbutton(self.monitor_frame, text=label, variable=ticked)
@@ -128,12 +129,12 @@ class App:
     def chosen_monitors(self):
         return [
             monitor
-            for position, monitor in enumerate(self.amd.monitors, start=1)
+            for position, monitor in enumerate(self.graphics.monitors, start=1)
             if f"{position}. {monitor.name}" not in self.skipped_monitors
         ]
 
     def monitors_changed(self):
-        self.amd.monitors = self.amd.find_monitors()
+        self.graphics.monitors = self.graphics.find_monitors()
         self.list_monitors()
         self.apply()
 
@@ -158,8 +159,8 @@ class App:
 
         try:
             for monitor in self.chosen_monitors():
-                self.amd.write(monitor, SATURATION, saturation)
-                self.amd.write(monitor, HUE, hue)
+                self.graphics.write(monitor, SATURATION, saturation)
+                self.graphics.write(monitor, HUE, hue)
             self.status.configure(text="")
         except RuntimeError as error:
             self.status.configure(text=str(error))
@@ -169,7 +170,7 @@ class App:
         """Puts the driver's normal colours back."""
         for monitor in monitors:
             for color in (SATURATION, HUE):
-                self.amd.write(monitor, color, self.amd.read(monitor, color).default)
+                self.graphics.write(monitor, color, self.graphics.read(monitor, color).default)
 
     def watch_tray(self):
         while not self.tray.events.empty():
@@ -218,6 +219,20 @@ def load_settings():
         return {}
 
 
+def find_graphics_driver():
+    """Returns the driver of the graphics card that has the monitors plugged into it."""
+    for driver in (AmdColor, NvidiaColor):
+        try:
+            graphics = driver()
+        except RuntimeError:
+            continue
+        if graphics.monitors:
+            return graphics
+    raise RuntimeError(
+        "No monitor found on an AMD or NVIDIA graphics card. Install the graphics driver and try again."
+    )
+
+
 def main():
     if tray.already_running():
         return
@@ -225,10 +240,7 @@ def main():
     window = tk.Tk()
     window.withdraw()
     try:
-        amd = AmdColor()
-        if not amd.monitors:
-            raise RuntimeError("No monitor is connected to the AMD graphics card.")
-        app = App(window, amd, tray.TrayIcon(ICON_FILE))
+        app = App(window, find_graphics_driver(), tray.TrayIcon(ICON_FILE))
     except RuntimeError as error:
         messagebox.showerror("Digital Vibrance", str(error))
         return
