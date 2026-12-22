@@ -5,10 +5,10 @@ so the rest of the app does not care which card is in the PC.
 """
 
 import ctypes
-import winreg
-from ctypes import POINTER, byref, c_char, c_int, c_uint, c_void_p, wintypes
+from ctypes import POINTER, byref, c_char, c_int, c_uint, c_void_p
 
 from amd_color import HUE, SATURATION, ColorSetting, Monitor
+from screens import monitor_model
 
 NVAPI_OK = 0
 
@@ -39,17 +39,6 @@ class VibranceInfo(ctypes.Structure):
 
 class HueInfo(ctypes.Structure):
     _fields_ = [("version", c_uint), ("current", c_int), ("default", c_int)]
-
-
-class DisplayDevice(ctypes.Structure):
-    _fields_ = [
-        ("size", wintypes.DWORD),
-        ("device_name", wintypes.WCHAR * 32),
-        ("description", wintypes.WCHAR * 128),
-        ("state", wintypes.DWORD),
-        ("device_id", wintypes.WCHAR * 128),
-        ("device_key", wintypes.WCHAR * 128),
-    ]
 
 
 class NvidiaColor:
@@ -145,31 +134,3 @@ def to_saturation(level, info):
 
 def to_hue(angle):
     return angle - 360 if angle > 180 else angle
-
-
-def monitor_model(device_name):
-    """The model name the monitor reports, from a device name like \\\\.\\DISPLAY1.
-
-    Windows itself often only says "Generic PnP Monitor", so the name is read from the
-    monitor's EDID, the description every monitor sends to the PC.
-    """
-    device = DisplayDevice(size=ctypes.sizeof(DisplayDevice))
-    # The last 1 asks for the device path, which leads to the monitor's registry entry
-    if not ctypes.windll.user32.EnumDisplayDevicesW(device_name, 0, byref(device), 1):
-        return device_name
-
-    try:
-        # The path looks like \\?\DISPLAY#<model code>#<instance>#<id>
-        model_code, instance = device.device_id.split("#")[1:3]
-        path = rf"SYSTEM\CurrentControlSet\Enum\DISPLAY\{model_code}\{instance}\Device Parameters"
-        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path) as key:
-            edid = winreg.QueryValueEx(key, "EDID")[0]
-    except (OSError, ValueError):
-        return device.description
-
-    # An EDID has four 18 byte blocks from byte 54. The one starting 00 00 00 FC is the name.
-    for start in (54, 72, 90, 108):
-        if edid[start : start + 4] == b"\x00\x00\x00\xfc":
-            name = edid[start + 5 : start + 18].split(b"\n")[0]
-            return name.decode("ascii", errors="replace").strip()
-    return device.description

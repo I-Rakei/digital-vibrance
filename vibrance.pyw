@@ -13,9 +13,9 @@ from tkinter import messagebox, ttk
 import startup
 import theme
 import tray
-from amd_color import HUE, SATURATION, AmdColor
+from amd_color import HUE, SATURATION
 from dropdown import Dropdown
-from nvidia_color import NvidiaColor
+from graphics import Graphics
 
 SETTINGS_FILE = Path(os.environ["APPDATA"]) / "Digital Vibrance" / "settings.json"
 ICON_FILE = Path(__file__).with_name("icon.ico")
@@ -104,7 +104,11 @@ class App:
         """One tick box per monitor, to choose which ones get the colours."""
         for box in self.monitor_frame.winfo_children():
             box.destroy()
-        self.monitor_title.configure(text=f"Monitors found: {len(self.graphics.monitors)}")
+        self.monitor_title.configure(text=f"Monitors found: {len(self.graphics.screen_names)}")
+
+        if not self.graphics.per_monitor:
+            self.list_shared_monitors()
+            return
 
         for position, monitor in enumerate(self.graphics.monitors, start=1):
             label = f"{position}. {monitor.name}"
@@ -117,6 +121,17 @@ class App:
             )
             box.pack(anchor="w")
             box.ticked = ticked
+
+    def list_shared_monitors(self):
+        """No tick boxes: on this graphics card every monitor gets the same colours."""
+        for position, name in enumerate(self.graphics.screen_names, start=1):
+            ttk.Label(self.monitor_frame, text=f"{position}. {name}").pack(anchor="w")
+        ttk.Label(
+            self.monitor_frame,
+            text="All monitors get the same colours on this graphics card.",
+            style="Muted.TLabel",
+            wraplength=280,
+        ).pack(anchor="w", pady=(4, 0))
 
     def choose_monitor(self, monitor, label, ticked):
         if ticked:
@@ -219,20 +234,6 @@ def load_settings():
         return {}
 
 
-def find_graphics_driver():
-    """Returns the driver of the graphics card that has the monitors plugged into it."""
-    for driver in (AmdColor, NvidiaColor):
-        try:
-            graphics = driver()
-        except RuntimeError:
-            continue
-        if graphics.monitors:
-            return graphics
-    raise RuntimeError(
-        "No monitor found on an AMD or NVIDIA graphics card. Install the graphics driver and try again."
-    )
-
-
 def main():
     if tray.already_running():
         return
@@ -240,7 +241,7 @@ def main():
     window = tk.Tk()
     window.withdraw()
     try:
-        app = App(window, find_graphics_driver(), tray.TrayIcon(ICON_FILE))
+        app = App(window, Graphics(), tray.TrayIcon(ICON_FILE))
     except RuntimeError as error:
         messagebox.showerror("Digital Vibrance", str(error))
         return
