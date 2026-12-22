@@ -7,7 +7,7 @@ if (-not (Test-Path .venv)) {
 }
 .\.venv\Scripts\python.exe -m pip install --quiet pyinstaller
 
-.\.venv\Scripts\pyinstaller.exe --noconfirm --clean --windowed --name "Digital Vibrance" --icon icon.ico --add-data "icon.ico;." vibrance.pyw
+.\.venv\Scripts\pyinstaller.exe --noconfirm --clean --windowed --name "Digital Vibrance" --icon icon.ico --version-file version_info.txt --add-data "icon.ico;." vibrance.pyw
 if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed, see the messages above.' }
 
 $compiler = @(

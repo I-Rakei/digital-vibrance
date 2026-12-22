@@ -1,0 +1,22 @@
+# The name and version Windows shows in the exe's properties, which signing checks.
+# Keep the version the same as AppVersion in installer.iss.
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 0, 0, 0), prodvers=(1, 0, 0, 0)),
+  kids=[
+    StringFileInfo([
+      StringTable(
+        "040904B0",
+        [
+          StringStruct("CompanyName", "I-Rakei"),
+          StringStruct("FileDescription", "Digital Vibrance"),
+          StringStruct("FileVersion", "1.0.0"),
+          StringStruct("LegalCopyright", "Copyright (C) 2026 I-Rakei, GPL-3.0-or-later"),
+          StringStruct("OriginalFilename", "Digital Vibrance.exe"),
+          StringStruct("ProductName", "Digital Vibrance"),
+          StringStruct("ProductVersion", "1.0.0"),
+        ],
+      )
+    ]),
+    VarFileInfo([VarStruct("Translation", [1033, 1200])]),
+  ],
+)
