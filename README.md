@@ -9,7 +9,7 @@ It works with any number of monitors:
 
 ## Download
 
-Get `DigitalVibranceSetup.exe` from the [releases page](https://github.com/I-Rakei/digital-vibrance/releases). The installer can be removed again from Windows Settings, under Installed apps.
+Get `DigitalVibranceSetup.exe` from the [download page](https://i-rakei.github.io/digital-vibrance/). The installer can be removed again from Windows Settings, under Installed apps.
 
 ## Use it
 
