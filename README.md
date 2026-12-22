@@ -2,14 +2,22 @@
 
 Raises saturation and hue on any graphics card, on the whole screen, for as long as the app is running.
 
+## Download
+
+**[Download DigitalVibranceSetup.exe](https://github.com/I-Rakei/digital-vibrance/releases/latest/download/DigitalVibranceSetup.exe)** for 64-bit Windows. All versions are on the [releases page](https://github.com/I-Rakei/digital-vibrance/releases).
+
+The installer is not signed yet, so Windows may say "Windows protected your PC". Choose "More info", then "Run anyway". Code signing is by SignPath Foundation, see the [code signing policy](#code-signing-policy).
+
+To remove the app, open Windows Settings and go to Installed apps.
+
+## What it works with
+
 It works with any number of monitors:
 
 - **AMD and NVIDIA:** each monitor can be ticked or unticked, also with both brands in one PC.
 - **Intel and other cards:** used when any monitor is not on an AMD or NVIDIA card. Windows then gives all monitors the same colours. Some full screen games may ignore it.
 
-## Download
-
-Get `DigitalVibranceSetup.exe` from the [download page](https://i-rakei.github.io/digital-vibrance/). The installer can be removed again from Windows Settings, under Installed apps.
+Tested on NVIDIA. AMD and Intel have not been tried on real hardware yet.
 
 ## Use it
 
